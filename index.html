@@ -43,9 +43,12 @@ a{color:var(--accent)}
 <p class="sub">Every place. Every plate. Honestly rated.</p>
 
 <div id="login" class="card hide">
-  <label for="email">Sign in with your email</label>
+  <label for="email">Email</label>
   <input id="email" type="email" placeholder="you@example.com" autocomplete="email">
-  <button class="pri" id="send">Send me a sign-in link</button>
+  <label for="pw">Password</label>
+  <input id="pw" type="password" autocomplete="current-password">
+  <button class="pri" id="signin">Sign in</button>
+  <button class="link" id="send" style="margin-top:10px">No password? Email me a sign-in link instead</button>
   <div class="msg" id="lmsg" role="status"></div>
 </div>
 
@@ -126,6 +129,14 @@ $("send").onclick = async () => {
   const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
   $("lmsg").textContent = error ? "Could not send: " + error.message : "Check your email and tap the link.";
 };
+$("signin").onclick = async () => {
+  const email = $("email").value.trim(), password = $("pw").value;
+  if (!email || !password) { $("lmsg").textContent = "Enter your email and password."; return; }
+  $("lmsg").textContent = "Signing in…";
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  $("lmsg").textContent = error ? "Could not sign in: " + error.message : "";
+};
+$("pw").onkeydown = e => { if (e.key === "Enter") $("signin").click(); };
 $("out").onclick = $("out2").onclick = () => sb.auth.signOut();
 
 sb.auth.onAuthStateChange((event, session) => {
