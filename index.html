@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tiffin Club</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fbf3e1;--card:#fffdf6;--ink:#2e1d12;--mute:#7d6652;--line:#ead9b8;--accent:#c2410c;--gold:#e8a317;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1410;--card:#271c15;--ink:#f6eadb;--mute:#b99f86;--line:#42301f;--accent:#fb923c;--gold:#f5b93b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:22px 14px 50px}
+h1{font:700 34px Georgia,serif;margin:0}h1 span{color:var(--accent)}
+h2{font:700 13px system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:22px 0 8px}
+.sub{color:var(--mute);margin:2px 0 14px}
+.hide{display:none!important}
+.bar{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px;font-size:13px;color:var(--mute)}
+.stats{display:flex;gap:8px;margin-bottom:14px}
+.stats div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.stats b{display:block;font:700 24px Georgia,serif}.stats span{font-size:12px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mute);margin:6px 0 2px}
+input,button,textarea,select{font:inherit;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600;cursor:pointer;margin-top:10px}
+button:disabled{opacity:.6}
+button.link{background:none;border:0;color:var(--mute);width:auto;padding:0;font-size:13px;text-decoration:underline;cursor:pointer}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.yn{display:flex;gap:8px}.yn button{cursor:pointer;font-weight:600}.yn button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.photo{width:100%;max-height:320px;object-fit:cover;border-radius:10px;margin-bottom:10px;display:block}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.name{font:700 20px Georgia,serif}.gold{color:var(--gold);letter-spacing:1px}.mute{color:var(--mute);font-size:14px}
+a{color:var(--accent)}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:20px;padding:2px 10px;margin:0 0 10px}
+.tag.yes{background:var(--accent);color:#fff}.tag.no{background:var(--line);color:var(--mute)}
+.rank{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.rank:last-child{border:0}
+.tools{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.msg{color:var(--accent);font-size:14px;min-height:20px}
+</style>
+</head>
+<body>
+<main>
+<h1>Tiffin <span>Club</span></h1>
+<p class="sub">Every place. Every plate. Honestly rated.</p>
+
+<div id="login" class="card hide">
+  <label for="email">Sign in with your email</label>
+  <input id="email" type="email" placeholder="you@example.com" autocomplete="email">
+  <button class="pri" id="send">Send me a sign-in link</button>
+  <div class="msg" id="lmsg" role="status"></div>
+</div>
+
+<div id="denied" class="card hide">
+  <p>You are signed in, but this email is not on the Tiffin Club member list yet. Ask the group admin to add it.</p>
+  <button class="pri" id="out2">Sign out</button>
+</div>
+
+<div id="app" class="hide">
+  <div class="bar"><span id="who2"></span><button class="link" id="out">Sign out</button></div>
+  <div class="stats" id="stats"></div>
+
+  <div class="card">
+    <label for="name">Your name (shown on your posts)</label><input id="name" type="text" placeholder="e.g. Karteek">
+    <label for="place">Place</label><input id="place" type="text" placeholder="e.g. CTR, Malleshwaram">
+    <div class="two">
+      <div><label for="area">Area / city</label><input id="area" type="text" placeholder="Bengaluru"></div>
+      <div><label for="dish">Dish</label><input id="dish" type="text" value="Masala dosa"></div>
+    </div>
+    <label for="rating">Your rating (0.1 to 5, decimals welcome)</label>
+    <input id="rating" type="number" min="0.1" max="5" step="0.1" inputmode="decimal" placeholder="e.g. 3.7">
+    <div class="gold" id="preview"></div>
+    <label>Try again?</label><div class="yn" id="yn"></div>
+    <label for="review">Review</label><textarea id="review" rows="3" placeholder="Crispiness, chutney, sambar, queue…"></textarea>
+    <div class="two">
+      <div><label for="who">Who went</label><input id="who" type="text" placeholder="Names"></div>
+      <div><label for="date">Date</label><input id="date" type="date"></div>
+    </div>
+    <label for="price">Price for two (₹, optional)</label><input id="price" type="number" min="0" inputmode="numeric" placeholder="e.g. 350">
+    <label for="pic">Photo (optional)</label><input id="pic" type="file" accept="image/*">
+    <button class="pri" id="add">Save this visit</button>
+    <div class="msg" id="msg" role="status"></div>
+  </div>
+
+  <h2>Want to try</h2>
+  <div class="card">
+    <div class="two"><input id="wplace" type="text" placeholder="Place"><input id="warea" type="text" placeholder="Area / city"></div>
+    <input id="wnote" type="text" placeholder="Who recommended it? Any note" style="margin-top:8px">
+    <button class="pri" id="wadd">Add to wishlist</button>
+    <div id="wlist" style="margin-top:8px"></div>
+  </div>
+
+  <h2>Top places</h2>
+  <div class="card" id="top"></div>
+
+  <h2>All visits</h2>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search place, area, dish or name">
+    <select id="sort"><option value="new">Newest</option><option value="top">Top rated</option><option value="again">Want to revisit</option><option value="cheap">Cheapest first</option></select>
+  </div>
+  <div id="feed" style="margin-top:12px"></div>
+</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+// ---- Connection to your Supabase project (the publishable key is meant to be public) ----
+const SB_URL = "https://pacpephoxmkpkztdjvrp.supabase.co";
+const SB_KEY = "sb_publishable_Si1XEfUwWI9r-YO7FlaDRg_1_hTkYxZ";
+const BUCKET = "dosa-photos";
+const sb = supabase.createClient(SB_URL, SB_KEY);
+
+// ---- Small helpers ----
+const $ = id => document.getElementById(id);
+function h(tag, props, ...kids) { const e = document.createElement(tag); Object.assign(e, props || {}); e.append(...kids); return e; }
+const starText = n => "★".repeat(Math.round(n)) + "☆".repeat(5 - Math.round(n));
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const mapsUrl = (p, a) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p + " " + a);
+function screen(name) { ["login", "denied", "app"].forEach(s => $(s).classList.toggle("hide", s !== name)); }
+
+let me = null, visits = [], wishes = [], urls = {}, again = null;
+
+// ---- Sign in (email link) ----
+$("send").onclick = async () => {
+  const email = $("email").value.trim();
+  if (!email) return;
+  $("lmsg").textContent = "Sending…";
+  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
+  $("lmsg").textContent = error ? "Could not send: " + error.message : "Check your email and tap the link.";
+};
+$("out").onclick = $("out2").onclick = () => sb.auth.signOut();
+
+sb.auth.onAuthStateChange((event, session) => {
+  if (session) { if (!me || me.id !== session.user.id) { me = session.user; setTimeout(start, 0); } }
+  else { me = null; screen("login"); }
+});
+
+async function start() {
+  const { data: ok } = await sb.rpc("is_member");
+  if (!ok) { screen("denied"); return; }
+  $("who2").textContent = "Signed in as " + me.email;
+  try { $("name").value = localStorage.getItem("tc-name") || ""; } catch (e) {}
+  screen("app");
+  await load();
+}
+
+// ---- Loading the shared data ----
+async function load() {
+  const [v, w] = await Promise.all([
+    sb.from("visits").select("*").order("visited_on", { ascending: false }).order("created_at", { ascending: false }),
+    sb.from("wishes").select("*").order("created_at", { ascending: false })
+  ]);
+  if (v.error || w.error) { $("msg").textContent = "Could not load: " + (v.error || w.error).message; return; }
+  visits = v.data; wishes = w.data;
+  const paths = visits.map(x => x.photo_path).filter(Boolean);
+  urls = {};
+  if (paths.length) {
+    const { data } = await sb.storage.from(BUCKET).createSignedUrls(paths, 3600);
+    (data || []).forEach(x => { if (x.signedUrl) urls[x.path] = x.signedUrl; });
+  }
+  render();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && me) load(); });
+
+// ---- Form pieces: rating box and Yes/No ----
+function readRating() { const n = parseFloat($("rating").value); return (n >= 0.1 && n <= 5) ? Math.round(n * 10) / 10 : 0; }
+$("rating").oninput = () => { const n = readRating(); $("preview").textContent = n ? starText(n) + " " + n.toFixed(1) : ""; };
+function drawAgain() {
+  $("yn").innerHTML = "";
+  [["Yes", true], ["No", false]].forEach(o => $("yn").append(h("button", { type: "button", textContent: o[0], className: again === o[1] ? "on" : "",
+    onclick: () => { again = (again === o[1]) ? null : o[1]; drawAgain(); } })));
+}
+
+// ---- Shrink a photo before uploading ----
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, 900 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => b ? res(b) : rej(new Error("Photo could not be processed")), "image/jpeg", 0.72);
+    };
+    img.onerror = () => rej(new Error("That file is not a photo"));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+// ---- Saving a visit ----
+$("add").onclick = async () => {
+  const poster = $("name").value.trim(), place = $("place").value.trim(), rating = readRating();
+  if (!poster || !place || !rating) { $("msg").textContent = "Add your name, the place and a rating from 0.1 to 5."; return; }
+  try { localStorage.setItem("tc-name", poster); } catch (e) {}
+  $("add").disabled = true; $("msg").textContent = "Saving…";
+  try {
+    let photo_path = null;
+    const f = $("pic").files[0];
+    if (f) {
+      const blob = await shrink(f);
+      photo_path = me.id + "/" + Date.now() + ".jpg";
+      const up = await sb.storage.from(BUCKET).upload(photo_path, blob, { contentType: "image/jpeg" });
+      if (up.error) throw up.error;
+    }
+    const r = await sb.from("visits").insert({
+      poster, place, area: $("area").value.trim(), dish: $("dish").value.trim() || "Dosa", rating, again,
+      price: parseInt($("price").value, 10) || null, review: $("review").value.trim(), who: $("who").value.trim(),
+      visited_on: $("date").value || today(), photo_path
+    });
+    if (r.error) throw r.error;
+    await sb.from("wishes").delete().eq("place", place);   // only removes wishes you added yourself
+    ["place", "area", "review", "who", "pic", "rating", "price"].forEach(id => $(id).value = "");
+    again = null; drawAgain(); $("preview").textContent = "";
+    $("msg").textContent = "Saved. Enjoy the next one!";
+    await load();
+  } catch (e) { $("msg").textContent = "Could not save: " + (e.message || e); }
+  $("add").disabled = false;
+};
+
+// ---- Wishlist ----
+$("wadd").onclick = async () => {
+  const place = $("wplace").value.trim();
+  if (!place) return;
+  const poster = $("name").value.trim() || me.email.split("@")[0];
+  const r = await sb.from("wishes").insert({ poster, place, area: $("warea").value.trim(), note: $("wnote").value.trim() });
+  if (r.error) { $("msg").textContent = "Could not add: " + r.error.message; return; }
+  ["wplace", "warea", "wnote"].forEach(id => $(id).value = "");
+  load();
+};
+
+// ---- Drawing the page ----
+function render() {
+  const map = {};
+  for (const v of visits) {
+    const k = (v.place + "|" + v.area).toLowerCase().trim();
+    const p = map[k] || (map[k] = { name: v.place, area: v.area, sum: 0, n: 0, ps: 0, pn: 0 });
+    p.sum += +v.rating; p.n++;
+    if (v.price) { p.ps += v.price; p.pn++; }
+  }
+  const ps = Object.values(map).map(p => ({ ...p, avg: p.sum / p.n })).sort((a, b) => b.avg - a.avg || b.n - a.n);
+  const avg = visits.length ? visits.reduce((s, v) => s + +v.rating, 0) / visits.length : 0;
+  $("stats").innerHTML = "";
+  [[visits.length, "visits"], [ps.length, "places"], [visits.length ? avg.toFixed(1) : "–", "avg rating"]].forEach(s =>
+    $("stats").append(h("div", {}, h("b", {}, String(s[0])), h("span", {}, s[1]))));
+
+  $("top").innerHTML = "";
+  if (!ps.length) $("top").append(h("span", { className: "mute" }, "Add a visit to see the top places."));
+  ps.slice(0, 3).forEach((p, i) => $("top").append(h("div", { className: "rank" },
+    h("span", {}, (i + 1) + ". " + p.name + (p.area ? " · " + p.area : "") + (p.pn ? " · about ₹" + Math.round(p.ps / p.pn) : "")),
+    h("span", { className: "gold" }, starText(p.avg) + " " + p.avg.toFixed(1) + " (" + p.n + ")"))));
+
+  $("wlist").innerHTML = "";
+  if (!wishes.length) $("wlist").append(h("span", { className: "mute" }, "Nothing on the wishlist yet."));
+  for (const w of wishes) {
+    $("wlist").append(h("div", { className: "rank" },
+      h("span", {}, h("b", {}, w.place), w.area ? " · " + w.area : "", h("div", { className: "mute" }, (w.note ? w.note + " · " : "") + "added by " + w.poster)),
+      h("span", {},
+        h("a", { href: mapsUrl(w.place, w.area), target: "_blank", rel: "noopener", textContent: "Maps" }), " · ",
+        h("button", { className: "link", textContent: "Visited it", onclick: () => { $("place").value = w.place; $("area").value = w.area; $("place").scrollIntoView({ behavior: "smooth" }); } }),
+        w.user_id === me.id ? h("span", {}, " · ", h("button", { className: "link", textContent: "Remove", onclick: async () => { await sb.from("wishes").delete().eq("id", w.id); load(); } })) : "")));
+  }
+
+  const q = $("q").value.trim().toLowerCase();
+  const list = visits.filter(v => (v.place + " " + v.area + " " + v.dish + " " + v.poster).toLowerCase().includes(q));
+  const s = $("sort").value;
+  if (s === "cheap") list.sort((a, b) => (a.price || 1e9) - (b.price || 1e9));
+  else if (s === "again") list.sort((a, b) => (b.again === true) - (a.again === true) || b.visited_on.localeCompare(a.visited_on));
+  else if (s === "top") list.sort((a, b) => b.rating - a.rating || b.visited_on.localeCompare(a.visited_on));
+
+  $("feed").innerHTML = "";
+  if (!list.length) $("feed").append(h("p", { className: "mute" }, visits.length ? "Nothing matches that search." : "No visits yet. Log the first one above."));
+  for (const v of list) {
+    const card = h("div", { className: "card" });
+    if (v.photo_path && urls[v.photo_path]) card.append(h("img", { className: "photo", src: urls[v.photo_path], alt: v.dish + " at " + v.place }));
+    card.append(
+      h("div", { className: "row" }, h("span", { className: "name" }, v.place), h("span", { className: "gold" }, starText(v.rating) + " " + Number(v.rating).toFixed(1))),
+      h("div", { className: "mute" }, v.dish + (v.area ? " · " + v.area : "") + " · " + v.visited_on + (v.price ? " · ₹" + v.price.toLocaleString("en-IN") + " for two" : "")),
+      h("p", {}, v.review || ""));
+    if (v.again === true || v.again === false) card.append(h("div", { className: "tag " + (v.again ? "yes" : "no") }, v.again ? "Would go again" : "Not going back"));
+    card.append(h("div", { className: "row" },
+      h("span", { className: "mute" }, "Posted by " + v.poster + (v.who ? " · with " + v.who : "")),
+      h("span", {}, h("a", { href: mapsUrl(v.place, v.area), target: "_blank", rel: "noopener", textContent: "Maps" }),
+        v.user_id === me.id ? h("span", {}, " · ", h("button", { className: "link", textContent: "Delete", onclick: async () => {
+          if (v.photo_path) await sb.storage.from(BUCKET).remove([v.photo_path]);
+          await sb.from("visits").delete().eq("id", v.id); load();
+        } })) : "")));
+    $("feed").append(card);
+  }
+}
+$("q").oninput = render; $("sort").onchange = render;
+
+$("date").value = today();
+drawAgain();
+screen("login");   // replaced automatically if you are already signed in
+</script>
+</body>
+</html>
